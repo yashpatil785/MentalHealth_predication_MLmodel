@@ -1,0 +1,222 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAllowedGender(v) {
+      return v in ['Male', 'Female'];
+    }
+
+    function isAllowedAcademicLevel(v) {
+      return v in ['High School', 'Undergraduate', 'Graduate'];
+    }
+
+    function isAllowedPlatform(v) {
+      return v in [
+        'Facebook',
+        'LinkedIn',
+        'Instagram',
+        'Snapchat',
+        'Twitter',
+        'YouTube',
+        'TikTok',
+        'LINE',
+        'KakaoTalk',
+        'VKontakte',
+        'WhatsApp',
+        'WeChat'
+      ];
+    }
+
+    function isAllowedPurpose(v) {
+      return v in ['Networking', 'Education', 'Entertainment', 'News'];
+    }
+
+    function isAllowedStress(v) {
+      return v in ['Low', 'Medium', 'High', 'Very High'];
+    }
+
+    function isAllowedBand(v) {
+      return v in ['Strained', 'Balanced', 'Strong'];
+    }
+
+    function isValidProfileFields(data) {
+      return data.keys().hasAll([
+        'uid',
+        'displayName',
+        'age',
+        'gender',
+        'country',
+        'academicLevel',
+        'mostUsedPlatform',
+        'purposeOfUse',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'age',
+        'gender',
+        'country',
+        'academicLevel',
+        'mostUsedPlatform',
+        'purposeOfUse',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && data.uid == request.auth.uid
+      && data.displayName is string && data.displayName.size() <= 80
+      && data.age is int && data.age >= 10 && data.age <= 100
+      && isAllowedGender(data.gender)
+      && data.country is string && data.country.size() >= 1 && data.country.size() <= 60
+      && isAllowedAcademicLevel(data.academicLevel)
+      && isAllowedPlatform(data.mostUsedPlatform)
+      && isAllowedPurpose(data.purposeOfUse)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCheckIn(data) {
+      return data.keys().hasAll([
+        'uid',
+        'checkinDate',
+        'age',
+        'gender',
+        'country',
+        'academicLevel',
+        'mostUsedPlatform',
+        'purposeOfUse',
+        'avgDailyUsageHours',
+        'dailyUnlocks',
+        'studyHours',
+        'physicalActivityHours',
+        'sleepHoursPerNight',
+        'stressLevel',
+        'predictedScore',
+        'band',
+        'topDrivers',
+        'note',
+        'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'checkinDate',
+        'age',
+        'gender',
+        'country',
+        'academicLevel',
+        'mostUsedPlatform',
+        'purposeOfUse',
+        'avgDailyUsageHours',
+        'dailyUnlocks',
+        'studyHours',
+        'physicalActivityHours',
+        'sleepHoursPerNight',
+        'stressLevel',
+        'predictedScore',
+        'band',
+        'topDrivers',
+        'note',
+        'createdAt'
+      ])
+      && isValidId(data.uid)
+      && data.uid == request.auth.uid
+      && data.checkinDate is string && data.checkinDate.size() == 10 && data.checkinDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+      && data.age is int && data.age >= 10 && data.age <= 100
+      && isAllowedGender(data.gender)
+      && data.country is string && data.country.size() >= 1 && data.country.size() <= 60
+      && isAllowedAcademicLevel(data.academicLevel)
+      && isAllowedPlatform(data.mostUsedPlatform)
+      && isAllowedPurpose(data.purposeOfUse)
+      && data.avgDailyUsageHours is number && data.avgDailyUsageHours >= 0 && data.avgDailyUsageHours <= 24
+      && data.dailyUnlocks is int && data.dailyUnlocks >= 0 && data.dailyUnlocks <= 2000
+      && data.studyHours is number && data.studyHours >= 0 && data.studyHours <= 24
+      && data.physicalActivityHours is number && data.physicalActivityHours >= 0 && data.physicalActivityHours <= 24
+      && data.sleepHoursPerNight is number && data.sleepHoursPerNight >= 0 && data.sleepHoursPerNight <= 24
+      && isAllowedStress(data.stressLevel)
+      && data.predictedScore is number && data.predictedScore >= 0 && data.predictedScore <= 10
+      && isAllowedBand(data.band)
+      && data.topDrivers is list && data.topDrivers.size() <= 6
+      && (data.topDrivers.size() == 0 || (data.topDrivers[0] is string && data.topDrivers[0].size() <= 80))
+      && data.note is string && data.note.size() <= 280
+      && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId) && (resource == null || existing().uid == request.auth.uid);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidProfileFields(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isValidProfileFields(incoming())
+        && isOwner(userId)
+        && existing().uid == request.auth.uid
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'age',
+          'gender',
+          'country',
+          'academicLevel',
+          'mostUsedPlatform',
+          'purposeOfUse',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+
+      match /checkins/{checkinId} {
+        allow get: if isValidId(userId) && isValidId(checkinId) && isOwner(userId) && (resource == null || existing().uid == request.auth.uid);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.uid == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(checkinId)
+          && isOwner(userId)
+          && isValidCheckIn(incoming())
+          && incoming().uid == userId
+          && incoming().createdAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if false;
+
+        allow delete: if isValidId(userId)
+          && isValidId(checkinId)
+          && isOwner(userId)
+          && existing().uid == request.auth.uid;
+      }
+    }
+  }
+}

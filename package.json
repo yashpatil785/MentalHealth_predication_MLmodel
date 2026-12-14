@@ -1,0 +1,20 @@
+{
+  "name": "mental-health-signal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Student Wellness Analytics — predicts a student's mental health score from daily rhythm, screen time, and stress.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check script.mjs && node --check sw.js",
+    "lint": "node --check server.js && node --check script.mjs && node --check sw.js && npx eslint firestore.rules"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "eslint": "^10.17.0"
+  }
+}

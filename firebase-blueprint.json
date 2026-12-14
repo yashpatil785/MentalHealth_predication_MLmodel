@@ -1,0 +1,215 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student profile defaults used to pre-populate daily wellness check-ins across devices.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth user UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Student display name from auth provider.",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "age": {
+          "type": "integer",
+          "description": "Student age between 10 and 100."
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["Male", "Female"]
+        },
+        "country": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "academicLevel": {
+          "type": "string",
+          "enum": ["High School", "Undergraduate", "Graduate"]
+        },
+        "mostUsedPlatform": {
+          "type": "string",
+          "enum": [
+            "Facebook",
+            "LinkedIn",
+            "Instagram",
+            "Snapchat",
+            "Twitter",
+            "YouTube",
+            "TikTok",
+            "LINE",
+            "KakaoTalk",
+            "VKontakte",
+            "WhatsApp",
+            "WeChat"
+          ]
+        },
+        "purposeOfUse": {
+          "type": "string",
+          "enum": ["Networking", "Education", "Entertainment", "News"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "age",
+        "gender",
+        "country",
+        "academicLevel",
+        "mostUsedPlatform",
+        "purposeOfUse",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CheckIn": {
+      "title": "CheckIn",
+      "description": "Immutable daily student digital wellness check-in with predicted score and top habit drivers.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner user UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "checkinDate": {
+          "type": "string",
+          "description": "ISO calendar date YYYY-MM-DD.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "age": {
+          "type": "integer"
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["Male", "Female"]
+        },
+        "country": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "academicLevel": {
+          "type": "string",
+          "enum": ["High School", "Undergraduate", "Graduate"]
+        },
+        "mostUsedPlatform": {
+          "type": "string",
+          "enum": [
+            "Facebook",
+            "LinkedIn",
+            "Instagram",
+            "Snapchat",
+            "Twitter",
+            "YouTube",
+            "TikTok",
+            "LINE",
+            "KakaoTalk",
+            "VKontakte",
+            "WhatsApp",
+            "WeChat"
+          ]
+        },
+        "purposeOfUse": {
+          "type": "string",
+          "enum": ["Networking", "Education", "Entertainment", "News"]
+        },
+        "avgDailyUsageHours": {
+          "type": "number"
+        },
+        "dailyUnlocks": {
+          "type": "integer"
+        },
+        "studyHours": {
+          "type": "number"
+        },
+        "physicalActivityHours": {
+          "type": "number"
+        },
+        "sleepHoursPerNight": {
+          "type": "number"
+        },
+        "stressLevel": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Very High"]
+        },
+        "predictedScore": {
+          "type": "number"
+        },
+        "band": {
+          "type": "string",
+          "enum": ["Strained", "Balanced", "Strong"]
+        },
+        "topDrivers": {
+          "type": "array",
+          "description": "Bounded summary strings (max 6) describing top habit drivers."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional brief daily reflection note.",
+          "minLength": 0,
+          "maxLength": 280
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "checkinDate",
+        "age",
+        "gender",
+        "country",
+        "academicLevel",
+        "mostUsedPlatform",
+        "purposeOfUse",
+        "avgDailyUsageHours",
+        "dailyUnlocks",
+        "studyHours",
+        "physicalActivityHours",
+        "sleepHoursPerNight",
+        "stressLevel",
+        "predictedScore",
+        "band",
+        "topDrivers",
+        "note",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private student profile defaults owned exclusively by userId."
+    },
+    "/users/{userId}/checkins/{checkinId}": {
+      "schema": {
+        "$ref": "#/entities/CheckIn"
+      },
+      "description": "Private daily digital wellness check-ins owned exclusively by userId."
+    }
+  }
+}
